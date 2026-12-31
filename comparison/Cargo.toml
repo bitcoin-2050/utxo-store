@@ -1,0 +1,62 @@
+[package]
+name = "bitcoin2050-utxo-store-comparison"
+version = "0.0.0"
+description = "bitcoin2050-utxo-store beside RocksDB, LMDB, redb and fjall: the same coins, the same blocks, the same answers, and the time each takes."
+edition = "2024"
+license = "AGPL-3.0-or-later"
+publish = false
+
+[dependencies]
+bitcoin2050-utxo-store = { path = ".." }
+# The databases that nodes and wallets keep their coins in.
+heed = "=0.23.1"
+redb = "=5.0.1"
+fjall = "=3.1.13"
+rocksdb = "=0.25.0"
+# The three are read by as many threads as the store of this repository, which has its own.
+rayon = "1.11"
+# The most memory the process took, as the system counts it.
+nix = { version = "0.31", default-features = false, features = ["resource"] }
+# Files are taken out of the memory of the system before they are read from the disk.
+rustix = { version = "1.1", features = ["fs"] }
+
+[dev-dependencies]
+# The cases of the contract name the longest script.
+bitcoin2050-primitives = "1.0.0"
+
+# A workspace of its own: RocksDB and LMDB are C++ and C, that the crate never needs.
+[workspace]
+members = ["."]
+
+# The lints of the crate, copied: this workspace cannot inherit them. `unsafe_code` is only denied
+# here, not forbidden: opening an LMDB environment is unsafe, in one function.
+[lints.rust]
+unsafe_code = "deny"
+missing_docs = "warn"
+unused_must_use = "deny"
+unused_qualifications = "warn"
+unreachable_pub = "warn"
+
+[lints.clippy]
+pedantic = { level = "warn", priority = -1 }
+# Errors are never swallowed, and external data never panics the process.
+unwrap_used = "deny"
+expect_used = "deny"
+panic = "deny"
+let_underscore_must_use = "deny"
+indexing_slicing = "warn"
+todo = "deny"
+unimplemented = "deny"
+dbg_macro = "deny"
+min_ident_chars = "warn"
+too_many_lines = "warn"
+cognitive_complexity = "warn"
+nonminimal_bool = "warn"
+allow_attributes_without_reason = "warn"
+shadow_unrelated = "warn"
+# A new variant of an enum is handled where it is matched, never lost in a `_`.
+wildcard_enum_match_arm = "warn"
+
+[profile.release]
+lto = "fat"
+codegen-units = 1

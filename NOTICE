@@ -1,0 +1,5 @@
+bitcoin2050-utxo-store
+Copyright 2026 Mounir R'Quiba
+
+The multipliers in src/engine/bit_mixer.rs are those of the 64-bit finalizer of MurmurHash3, by
+Austin Appleby, who placed it in the public domain.

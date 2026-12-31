@@ -1,0 +1,52 @@
+# Dependency policy: licenses compatible with the AGPL-3.0, crates.io only, known
+# vulnerabilities refused.
+# The policy of the crate (`../deny.toml`), for the graph of the comparison.
+
+[graph]
+all-features = true
+
+[advisories]
+# Every RustSec advisory fails the check unless it is listed here with a reason.
+ignore = []
+yanked = "deny"
+
+[licenses]
+include-dev = true
+# An allowed license that no crate uses is an error, so that the list only grows on purpose.
+unused-allowed-license = "deny"
+unused-license-exception = "deny"
+allow = [
+    # This crate and the ones it is built on.
+    "AGPL-3.0-or-later",
+    "Apache-2.0",
+    "MIT",
+    # unicode-ident (through the proc-macro crates), required with MIT or Apache-2.0.
+    "Unicode-3.0",
+]
+exceptions = [
+    # What builds the C and C++ databases, none of it in the crate: permissive licenses.
+    { crate = "bindgen", allow = ["BSD-3-Clause"] },
+    { crate = "doxygen-rs", allow = ["BSD-3-Clause"] },
+    { crate = "libloading", allow = ["ISC"] },
+    { crate = "zstd-sys", allow = ["BSD-3-Clause", "BSD-2-Clause"] },
+    # What fjall is made of, none of it in the crate: permissive licenses.
+    { crate = "varint-rs", allow = ["0BSD"] },
+    { crate = "xxhash-rust", allow = ["BSL-1.0"] },
+]
+confidence-threshold = 0.93
+
+[bans]
+multiple-versions = "deny"
+# bindgen and the databases ask for two versions of these: none of them is in the crate.
+skip = [
+    { crate = "hashbrown@0.14.5", reason = "dashmap 6, for fjall" },
+    { crate = "shlex@1.3.0", reason = "bindgen 0.72" },
+    { crate = "syn@2.0.119", reason = "bindgen 0.72 and phf 0.11, for LMDB" },
+]
+wildcards = "deny"
+allow-wildcard-paths = true
+
+[sources]
+unknown-registry = "deny"
+unknown-git = "deny"
+allow-registry = ["https://github.com/rust-lang/crates.io-index"]

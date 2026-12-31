@@ -1,0 +1,79 @@
+[package]
+name = "bitcoin2050-utxo-store"
+version = "1.0.0"
+description = "Keeps the unspent coins of Bitcoin on disk: apply a block, undo it, find a coin."
+authors = ["Mounir R'Quiba"]
+edition = "2024"
+rust-version = "1.89"
+license = "AGPL-3.0-or-later"
+homepage = "https://bitcoin2050.org"
+repository = "https://github.com/bitcoin-2050/utxo-store"
+readme = "README.md"
+keywords = ["bitcoin", "utxo", "storage", "database", "blockchain"]
+categories = ["cryptography::cryptocurrencies", "database-implementations"]
+include = ["/src/**", "/README.md", "/CHANGELOG.md", "/LICENSE", "/NOTICE"]
+
+[features]
+# Faults injected in the middle of a write, and the formats of the files: for the tests of this
+# crate and of the programs built on it.
+test-support = []
+
+[dependencies]
+# Hashes, bounded reading of bytes, and the constants the limits derive from.
+bitcoin2050-primitives = "1.0.0"
+# Numbers, amounts and scripts in few bytes.
+bitcoin2050-compact-encoding = "1.0.0"
+# Masks the files, so that no antivirus takes a script for a virus.
+bitcoin2050-obfuscation = "1.0.0"
+# XXH64, the checksum of every page.
+twox-hash = { version = "2", default-features = false, features = ["xxhash64"] }
+
+[dev-dependencies]
+# This crate with its test support, so that `cargo test` needs no option.
+bitcoin2050-utxo-store = { path = ".", features = ["test-support"] }
+# Random sequences of blocks, crashes and openings, against a model.
+proptest = "1"
+# Measures the memory held by a load, an opening, a merge and a walk.
+dhat = "0.3"
+
+[target.'cfg(unix)'.dev-dependencies]
+# Asks the system for open files: the tests keep many small stores at once.
+rustix = { version = "1", features = ["process"] }
+
+# The tests go through thousands of blocks: optimised, they take a minute, and overflow checks stay
+# on.
+[profile.test]
+opt-level = 2
+
+[lints.rust]
+unsafe_code = "forbid"
+missing_docs = "warn"
+unused_must_use = "deny"
+unused_qualifications = "warn"
+unreachable_pub = "warn"
+
+[lints.clippy]
+pedantic = { level = "warn", priority = -1 }
+# Errors are never swallowed, and external data never panics the process.
+unwrap_used = "deny"
+expect_used = "deny"
+panic = "deny"
+let_underscore_must_use = "deny"
+indexing_slicing = "warn"
+todo = "deny"
+unimplemented = "deny"
+dbg_macro = "deny"
+min_ident_chars = "warn"
+too_many_lines = "warn"
+cognitive_complexity = "warn"
+nonminimal_bool = "warn"
+allow_attributes_without_reason = "warn"
+shadow_unrelated = "warn"
+# A new variant of an enum is handled where it is matched, never lost in a `_`.
+wildcard_enum_match_arm = "warn"
+
+# Two workspaces of their own: the fuzz targets build with nightly and sanitizers, the comparison
+# builds databases written in C and C++.
+[workspace]
+members = ["."]
+exclude = ["fuzz", "comparison"]

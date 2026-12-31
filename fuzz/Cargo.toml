@@ -1,0 +1,90 @@
+[package]
+name = "bitcoin2050-utxo-store-fuzz"
+version = "0.0.0"
+description = "Fuzz targets of bitcoin2050-utxo-store: `cargo +nightly fuzz run <target>`."
+edition = "2024"
+license = "AGPL-3.0-or-later"
+publish = false
+
+[package.metadata]
+cargo-fuzz = true
+
+[dependencies]
+# The libFuzzer driver cargo-fuzz uses.
+libfuzzer-sys = "0.4"
+bitcoin2050-utxo-store = { path = "..", features = ["test-support"] }
+bitcoin2050-compact-encoding = "1.0.0"
+
+# A workspace of its own: fuzzing builds with nightly and sanitizers.
+[workspace]
+members = ["."]
+
+# The lints of the crate, copied: this workspace cannot inherit them.
+[lints.rust]
+unsafe_code = "forbid"
+missing_docs = "warn"
+unused_must_use = "deny"
+unused_qualifications = "warn"
+unreachable_pub = "warn"
+
+[lints.clippy]
+pedantic = { level = "warn", priority = -1 }
+# Errors are never swallowed, and external data never panics the process.
+unwrap_used = "deny"
+expect_used = "deny"
+panic = "deny"
+let_underscore_must_use = "deny"
+indexing_slicing = "warn"
+todo = "deny"
+unimplemented = "deny"
+dbg_macro = "deny"
+min_ident_chars = "warn"
+too_many_lines = "warn"
+cognitive_complexity = "warn"
+nonminimal_bool = "warn"
+allow_attributes_without_reason = "warn"
+shadow_unrelated = "warn"
+# A new variant of an enum is handled where it is matched, never lost in a `_`.
+wildcard_enum_match_arm = "warn"
+
+[[bin]]
+name = "coin_page"
+path = "fuzz_targets/coin_page.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "deletion_page"
+path = "fuzz_targets/deletion_page.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "journal_frame"
+path = "fuzz_targets/journal_frame.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "manifest"
+path = "fuzz_targets/manifest.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "script_table"
+path = "fuzz_targets/script_table.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "segment_tail"
+path = "fuzz_targets/segment_tail.rs"
+test = false
+doc = false
+bench = false
