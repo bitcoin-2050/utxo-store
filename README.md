@@ -1,5 +1,7 @@
 # bitcoin2050-utxo-store
 
+[![tests](https://github.com/bitcoin-2050/utxo-store/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/bitcoin-2050/utxo-store/actions/workflows/tests.yml) [![crates.io](https://img.shields.io/crates/v/bitcoin2050-utxo-store)](https://crates.io/crates/bitcoin2050-utxo-store) [![docs.rs](https://img.shields.io/docsrs/bitcoin2050-utxo-store)](https://docs.rs/bitcoin2050-utxo-store) [![license](https://img.shields.io/badge/license-AGPL--3.0--or--later-blue)](https://github.com/bitcoin-2050/utxo-store/blob/main/LICENSE)
+
 ![bitcoin2050-utxo-store keeps the 160 million unspent coins of Bitcoin on your disk, follows the chain block after block, and says whether a coin is still there.](https://bitcoin2050.org/pictures/utxo-store/cover.svg)
 
 To know whether a Bitcoin payment is possible, you need the coins nobody has spent yet: about 160 million of them. This crate keeps them on your disk, finds any of them, and follows the chain block after block.
